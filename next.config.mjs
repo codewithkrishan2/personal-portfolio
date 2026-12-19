@@ -16,6 +16,10 @@ const nextConfig = {
   trailingSlash: true,
 
   reactStrictMode: true,
+
+  experimental: {
+    agentUpgrade: 'security',
+  },
 }
 
 export default nextConfig
