@@ -180,20 +180,23 @@ export default function CinematicHero() {
         </motion.div>
       </motion.div>
 
-      {/* Scroll hint, bottom-right so it stays clear of the copy */}
+      {/* Scroll cue doubles as a compact glass card over the photo's generated
+          sparkle, so the mark disappears within the control rather than under
+          a separate patch on the image. */}
       <motion.a
         href="#services"
         aria-label="Scroll to what I do"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 0.8, duration: 0.6 }}
-        className="absolute right-6 bottom-10 z-20 hidden items-center gap-3 text-[0.65rem] font-medium tracking-[0.3em] text-white/60 uppercase transition hover:text-white md:flex md:right-14 md:bottom-16 md:cursor-none"
+        className="absolute right-6 bottom-10 z-20 hidden min-w-52 flex-col items-center gap-2 rounded-[2rem] px-8 pt-16 pb-5 text-[0.65rem] font-medium tracking-[0.3em] text-white/85 uppercase shadow-[0_12px_40px_rgba(0,0,0,0.22)] transition hover:text-white md:flex md:right-14 md:bottom-16 md:cursor-none"
+        style={{ backdropFilter: 'blur(18px)', backgroundColor: 'rgba(3,7,18,0.92)' }}
       >
         Scroll
         <motion.span
-          animate={{ y: [0, 7, 0] }}
+          animate={{ y: [0, 4, 0] }}
           transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
-          className="block h-8 w-px bg-white/45"
+          className="block h-5 w-px bg-white/55"
         />
       </motion.a>
     </section>
