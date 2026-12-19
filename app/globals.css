@@ -1,54 +1,156 @@
 @import 'tailwindcss';
 
 /*
-  Semantic colour tokens. Components only ever reference these, so light mode
-  is a variable swap rather than a per-component rewrite. Dark is the default
-  and the original identity: #0c0c1d navy with an amber accent.
+  ============================================================================
+  DESIGN TOKENS
+  ============================================================================
+  Every component references these and nothing else. Light mode is a variable
+  swap, not a per-component rewrite, and there are no one-off colour values in
+  the component tree.
+
+  The identity is dark navy with a single amber accent. Exactly one accent
+  colour is defined on purpose — competing accents were part of what made the
+  old build feel inconsistent.
 */
 :root {
-  --c-bg: #0c0c1d;
-  --c-bg-alt: #111132;
-  --c-surface: #16163a;
-  --c-border: #2a2a55;
-  --c-text: #e8e8f0;
-  --c-text-muted: #9b9bb0;
-  --c-accent: #ffa500;
-  --c-accent-soft: #ffa5001f;
-  --c-on-accent: #16163a;
+  /* Surfaces, from furthest back to most raised */
+  --c-bg: #0b0b17;
+  --c-bg-alt: #101122;
+  --c-card: #121326;
+  --c-card-raised: #17192d;
+
+  /* Lines */
+  --c-border: #252741;
+  --c-border-strong: #33365a;
+
+  /* Text, in descending prominence */
+  --c-text: #f4f3fa;
+  --c-text-secondary: #a5a5bc;
+  --c-text-dim: #85869d;
+
+  /* Accent */
+  --c-accent: #f5a000;
+  --c-accent-hover: #ffb52e;
+  --c-accent-soft: rgba(245, 160, 0, 0.12);
+  --c-accent-line: rgba(245, 160, 0, 0.38);
+  --c-on-accent: #0b0b17;
+
+  /* Status (used only by project state pills) */
+  --c-positive: #34d399;
+  --c-positive-soft: rgba(52, 211, 153, 0.12);
+
+  /* Elevation. Restrained by design: one card shadow, one raised shadow. */
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-raised: 0 12px 32px -12px rgba(0, 0, 0, 0.55);
+
+  /* Faint backdrop wash used instead of the old space illustrations */
+  --wash-accent: rgba(245, 160, 0, 0.055);
+  --wash-grid: rgba(255, 255, 255, 0.022);
+
+  /*
+    Scroll indicator leading tip and its halo.
+
+    These are tokens rather than literals in the component because the tip has
+    to brighten on dark and deepen on light. Mixing the accent toward white
+    makes a convincing glowing head against the dark page, but under the light
+    theme the identical mix lifts the tip into the background and the head
+    disappears against its own rail.
+  */
+  --c-progress-tip: color-mix(in oklab, var(--c-accent) 55%, white);
+  --c-progress-glow: color-mix(in oklab, var(--c-accent) 60%, transparent);
 }
 
 .light {
-  --c-bg: #f6f6fb;
-  --c-bg-alt: #ececf6;
-  --c-surface: #ffffff;
-  --c-border: #d4d4e4;
-  --c-text: #14142b;
-  --c-text-muted: #55556e;
-  --c-accent: #b45c00;
-  --c-accent-soft: #b45c0014;
+  --c-bg: #f7f8fc;
+  --c-bg-alt: #ffffff;
+  --c-card: #ffffff;
+  --c-card-raised: #f0f1f7;
+
+  --c-border: #e4e6ef;
+  --c-border-strong: #cfd2e0;
+
+  --c-text: #171827;
+  --c-text-secondary: #626477;
+  /*
+    Measured, not guessed. The suggested #85869d scored 3.36:1 against the light
+    page background — below the 4.5:1 WCAG AA needs for text this size, and this
+    token is used for small captions. Darkened until it passes.
+  */
+  --c-text-dim: #666879;
+
+  /*
+    Likewise the accent. A mid amber (#d58a00, or even #b97500) measures around
+    3.0-3.5:1 on a near-white background, and this token colours the small
+    uppercase section labels. Deepened to a bronze-amber that clears AA while
+    still reading as the same brand colour.
+  */
+  --c-accent: #8a5600;
+  --c-accent-hover: #6f4500;
+  --c-accent-soft: rgba(138, 86, 0, 0.1);
+  --c-accent-line: rgba(138, 86, 0, 0.3);
   --c-on-accent: #ffffff;
+
+  --c-positive: #047857;
+  --c-positive-soft: rgba(4, 120, 87, 0.1);
+
+  /*
+    Light mode is not an inversion. Shadows carry the elevation that darker
+    surfaces carry in dark mode, because white-on-white has no other way to
+    express depth.
+  */
+  --shadow-card: 0 1px 2px rgba(23, 24, 39, 0.05);
+  --shadow-raised: 0 14px 34px -14px rgba(23, 24, 39, 0.16);
+
+  --wash-accent: rgba(185, 117, 0, 0.05);
+  --wash-grid: rgba(23, 24, 39, 0.028);
+
+  /*
+    Tip deepens instead of brightening, so the leading head still separates
+    from its rail. The halo is weaker too: a strong glow on a near-white page
+    reads as a dirty smudge rather than as light.
+  */
+  --c-progress-tip: color-mix(in oklab, var(--c-accent) 75%, black);
+  --c-progress-glow: color-mix(in oklab, var(--c-accent) 32%, transparent);
 }
 
 @theme inline {
   --color-bg: var(--c-bg);
   --color-bg-alt: var(--c-bg-alt);
-  --color-surface: var(--c-surface);
-  --color-border-sub: var(--c-border);
+  --color-card: var(--c-card);
+  --color-card-raised: var(--c-card-raised);
+
+  --color-line: var(--c-border);
+  --color-line-strong: var(--c-border-strong);
+
   --color-ink: var(--c-text);
-  --color-muted: var(--c-text-muted);
+  --color-dim: var(--c-text-secondary);
+  --color-faint: var(--c-text-dim);
+
   --color-accent: var(--c-accent);
+  --color-accent-hover: var(--c-accent-hover);
   --color-accent-soft: var(--c-accent-soft);
   --color-on-accent: var(--c-on-accent);
 
+  --color-positive: var(--c-positive);
+  --color-positive-soft: var(--c-positive-soft);
+
   --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
   --font-script: var(--font-dancing-script), ui-serif, cursive;
+
+  --radius-card: 1rem;
+  --radius-chip: 0.5rem;
 }
 
+/*
+  ============================================================================
+  BASE
+  ============================================================================
+*/
 @layer base {
   html {
     scroll-behavior: smooth;
-    /* Offsets anchor targets so the fixed header never covers a heading. */
-    scroll-padding-top: 5rem;
+    /* Keeps the fixed header clear of anchored section headings. */
+    scroll-padding-top: 5.5rem;
     -webkit-text-size-adjust: 100%;
   }
 
@@ -62,11 +164,10 @@
     color: var(--c-on-accent);
   }
 
-  /* Visible keyboard focus everywhere — the old site had none. */
   :focus-visible {
     outline: 2px solid var(--c-accent);
     outline-offset: 3px;
-    border-radius: 2px;
+    border-radius: 3px;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -83,26 +184,425 @@
   }
 }
 
+/*
+  ============================================================================
+  LAYOUT
+  ============================================================================
+*/
 @utility container-page {
   width: 100%;
   margin-inline: auto;
-  max-width: 80rem;
+  max-width: 78rem;
   padding-inline: 1.25rem;
   @media (min-width: 768px) {
     padding-inline: 2.5rem;
   }
 }
 
-/* Decorative oversized text behind the hero. Kept from the original design,
-   but at a readable-contrast-irrelevant opacity and marked aria-hidden. */
-@utility ghost-text {
-  color: transparent;
-  -webkit-text-stroke: 1px var(--c-border);
-  opacity: 0.55;
+/*
+  One vertical rhythm for every section, so spacing is never a per-section
+  guess. The previous values (py-24 / md:py-32, i.e. 96px / 128px) plus the
+  internal 3.5rem heading gap left very large empty bands between sections.
+*/
+@utility section-y {
+  padding-block: 4rem;
+  @media (min-width: 768px) {
+    padding-block: 5.5rem;
+  }
 }
 
-/* Theme-toggle icon swap. Driven by the class next-themes puts on <html>, so
-   no client state is needed and the markup is identical on server and client. */
+/** Gap between a section heading block and the content that follows it. */
+@utility section-gap {
+  margin-top: 2.5rem;
+  @media (min-width: 768px) {
+    margin-top: 3rem;
+  }
+}
+
+/*
+  ============================================================================
+  SECTION TRANSITIONS
+  ============================================================================
+  Replaces the star/planet/mountain panels. The brief: subtle background
+  shifts, very light radial washes, minimal geometry, negative space — and no
+  new animation.
+*/
+
+/** Alternate surface with a hairline edge, for banding adjacent sections. */
+@utility surface-alt {
+  background-color: var(--c-bg-alt);
+  border-block: 1px solid var(--c-border);
+}
+
+/** Very light single radial wash. Static, no animation. */
+@utility wash-top-right {
+  background-image: radial-gradient(
+    42rem 28rem at 85% 0%,
+    var(--wash-accent),
+    transparent 70%
+  );
+}
+
+@utility wash-top-left {
+  background-image: radial-gradient(
+    38rem 26rem at 12% 0%,
+    var(--wash-accent),
+    transparent 68%
+  );
+}
+
+/** Faint grid texture. Barely perceptible — it reads as paper, not as a pattern. */
+@utility texture-grid {
+  background-image: linear-gradient(var(--wash-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--wash-grid) 1px, transparent 1px);
+  background-size: 3.5rem 3.5rem;
+}
+
+/** Hairline rule that fades at both ends, for a quiet section boundary. */
+@utility rule-fade {
+  height: 1px;
+  background-image: linear-gradient(
+    90deg,
+    transparent,
+    var(--c-border-strong) 18%,
+    var(--c-border-strong) 82%,
+    transparent
+  );
+}
+
+/*
+  ============================================================================
+  COMPONENT PRIMITIVES
+  ============================================================================
+  Buttons, cards, chips and labels are defined once here. Components apply
+  these classes rather than re-declaring borders, radii and hover states, which
+  is what drifted out of sync previously.
+*/
+
+@utility btn-base {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  padding: 0.8rem 1.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s,
+    color 0.2s;
+  white-space: nowrap;
+}
+
+@utility btn-primary {
+  background-color: var(--c-accent);
+  color: var(--c-on-accent);
+  border: 1px solid var(--c-accent);
+}
+@utility btn-primary-hover {
+  &:hover {
+    background-color: var(--c-accent-hover);
+    border-color: var(--c-accent-hover);
+  }
+}
+
+@utility btn-outline {
+  background-color: transparent;
+  color: var(--c-text);
+  border: 1px solid var(--c-border-strong);
+  &:hover {
+    border-color: var(--c-accent);
+    color: var(--c-accent);
+  }
+}
+
+@utility card-base {
+  background-color: var(--c-card);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s,
+    background-color 0.2s;
+}
+
+@utility card-interactive {
+  &:hover {
+    border-color: var(--c-accent-line);
+    box-shadow: var(--shadow-raised);
+  }
+}
+
+/** Technology / meta chip. Two tiers: primary carries the accent, rest is quiet. */
+@utility chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border-radius: var(--radius-chip);
+  border: 1px solid var(--c-border);
+  background-color: var(--c-card-raised);
+  padding: 0.25rem 0.55rem;
+  font-size: 0.72rem;
+  font-weight: 550;
+  color: var(--c-text-secondary);
+  line-height: 1.4;
+}
+
+@utility chip-accent {
+  border-color: var(--c-accent-line);
+  background-color: var(--c-accent-soft);
+  color: var(--c-accent);
+  font-weight: 600;
+}
+
+/*
+  Hover feedback. Kept in CSS rather than JS: these are transitions on
+  transform, border and background, so the compositor handles them and no
+  React state changes on hover.
+*/
+
+/** Card raises slightly on hover. Transform only — no layout reflow. */
+@utility card-lift {
+  transition:
+    transform 0.28s cubic-bezier(0.33, 1, 0.68, 1),
+    border-color 0.22s,
+    box-shadow 0.28s,
+    background-color 0.22s;
+  &:hover {
+    transform: translateY(-3px);
+  }
+}
+
+/**
+  Cursor-responsive lighting. The highlight position comes from --mx/--my,
+  written directly to the element by SpotlightCard, and --spot gates its
+  opacity so it fades in and out rather than snapping.
+*/
+@utility spotlight {
+  position: relative;
+  isolation: isolate;
+  --mx: 50%;
+  --my: 50%;
+  --spot: 0;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: var(--spot);
+    transition: opacity 0.3s ease;
+    background: radial-gradient(
+      22rem circle at var(--mx) var(--my),
+      var(--c-accent-soft),
+      transparent 68%
+    );
+  }
+}
+
+/** Chip reacts to hover without drawing attention away from the content. */
+@utility chip-hover {
+  transition:
+    transform 0.18s cubic-bezier(0.33, 1, 0.68, 1),
+    border-color 0.18s,
+    color 0.18s,
+    background-color 0.18s;
+  &:hover {
+    transform: translateY(-2px);
+    border-color: var(--c-accent-line);
+    color: var(--c-accent);
+  }
+}
+
+/** Arrow nudges forward on its parent's hover. */
+@utility arrow-nudge {
+  transition: transform 0.22s cubic-bezier(0.33, 1, 0.68, 1);
+  .group:hover & {
+    transform: translateX(3px);
+  }
+}
+
+/** Press feedback for buttons. */
+@utility press {
+  &:active {
+    transform: translateY(1px) scale(0.99);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-lift:hover,
+  .chip-hover:hover,
+  .press:active {
+    transform: none;
+  }
+  .spotlight::before {
+    display: none;
+  }
+}
+
+/*
+  Timeline node states. Driven by a data attribute that GSAP toggles, so the
+  appearance stays in CSS and the JavaScript only flips one flag.
+*/
+.node-dot {
+  height: 11px;
+  width: 11px;
+  border-radius: 999px;
+  border: 2px solid var(--c-border);
+  background: var(--c-bg);
+  transform: scale(0.6);
+  transition:
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.3s,
+    background-color 0.3s;
+}
+[data-node][data-active='true'] .node-dot {
+  transform: scale(1);
+  border-color: var(--c-accent);
+  background: var(--c-accent);
+}
+.node-halo {
+  position: absolute;
+  height: 18px;
+  width: 18px;
+  border-radius: 999px;
+  background: var(--c-accent);
+  opacity: 0;
+}
+[data-node][data-active='true'] .node-halo {
+  opacity: 0.22;
+}
+
+/* SplitText line wrapper. The plugin adds the mask; this keeps descenders
+   from being clipped by it. */
+.split-line {
+  padding-bottom: 0.08em;
+}
+
+/*
+  Suspends an element's own transitions while GSAP is revealing it.
+
+  A CSS `transition: transform` on an element GSAP animates means the computed
+  transform always trails the inline value being written each frame. That
+  damps the easing, and anything reading computed style mid-flight — such as
+  ScrollTrigger.refresh() — gets a stale number. AnimScope sets this attribute
+  for the life of each reveal and removes it on completion, which is what
+  hands the hover transitions back.
+
+  Unlayered on purpose: unlayered rules outrank every cascade layer, so this
+  beats the Tailwind utilities that declare those transitions without needing
+  !important.
+*/
+[data-gsap-anim] {
+  transition-property: none;
+}
+
+/*
+  Inlined CC0 illustrations (Open Doodles / Open Peeps).
+
+  The fetch script strips width/height and keeps viewBox, so the SVG scales to
+  whatever box it is given. `color` drives the figure through currentColor,
+  which is why these need no per-theme variants: the line work follows the text
+  colour and the highlight follows --c-accent.
+*/
+.doodle {
+  color: var(--c-text);
+}
+.doodle svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/*
+  Pure-CSS idle bob, for pages that do not already load GSAP (the 404). The
+  GSAP equivalent is AnimScope's data-float, which is preferred on the home
+  page because it pauses itself when the figure scrolls out of view.
+*/
+@keyframes doodle-float {
+  from {
+    transform: translateY(-8px);
+  }
+  to {
+    transform: translateY(8px);
+  }
+}
+.float-idle {
+  animation: doodle-float 3.4s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate;
+}
+@media (prefers-reduced-motion: reduce) {
+  .float-idle {
+    animation: none;
+  }
+}
+
+/*
+  Note for anyone re-adding a background figure: theme overrides in this file
+  key off the `.light` class that next-themes sets on <html>, not a
+  `data-theme` attribute. A positioned figure also needs a negative z-index
+  (an absolute element at z-index 0 paints above in-flow content) plus
+  `isolate` on the section so it cannot slip behind the page background.
+*/
+
+/** Small uppercase label above section headings and inside cards. */
+@utility eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--c-accent);
+}
+
+/*
+  ============================================================================
+  TYPOGRAPHY SCALE
+  ============================================================================
+  Hero typography is deliberately excluded — the hero sets its own sizes and
+  must stay pixel-identical.
+*/
+@utility h-section {
+  font-size: clamp(1.65rem, 3.4vw, 2.4rem);
+  line-height: 1.15;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--c-text);
+  text-wrap: balance;
+}
+
+@utility h-card {
+  font-size: 1.0625rem;
+  line-height: 1.35;
+  font-weight: 700;
+  color: var(--c-text);
+}
+
+@utility body-text {
+  font-size: 0.9375rem;
+  line-height: 1.7;
+  color: var(--c-text-secondary);
+}
+
+/** Caps the measure of body copy for readability. */
+@utility measure {
+  max-width: 38rem;
+}
+
+/*
+  ============================================================================
+  UTILITIES
+  ============================================================================
+*/
+
+/* Theme-toggle icon swap, driven by the class next-themes sets on <html>, so
+   no client state is needed and server and client markup match. */
 .icon-when-dark {
   display: block;
 }
@@ -117,8 +617,7 @@
 }
 
 /* Custom cursor layers. Excluded in CSS rather than via React state so the
-   component never has to call setState from an effect body to decide whether
-   it should exist. */
+   component never calls setState from an effect body to decide if it exists. */
 @media (pointer: coarse) {
   .cursor-layer {
     display: none !important;
@@ -130,32 +629,36 @@
   }
 }
 
-/* Article typography. Hand-rolled rather than @tailwindcss/typography, which
-   is not a dependency here. Scoped to .prose so it cannot leak into the
-   marketing sections. */
+/*
+  ============================================================================
+  ARTICLE TYPOGRAPHY (case studies)
+  ============================================================================
+  Hand-rolled rather than @tailwindcss/typography, which is not a dependency.
+  Scoped to .prose so it cannot leak into the marketing sections.
+*/
 .prose {
-  color: var(--c-text-muted);
-  font-size: 1.0625rem;
+  color: var(--c-text-secondary);
+  font-size: 1rem;
   line-height: 1.75;
 }
 .prose > * + * {
-  margin-top: 1.25em;
+  margin-top: 1.15em;
 }
 .prose h2 {
   color: var(--c-text);
-  font-size: 1.5rem;
+  font-size: 1.375rem;
   font-weight: 700;
-  letter-spacing: -0.01em;
-  margin-top: 2.5em;
-  margin-bottom: -0.25em;
+  letter-spacing: -0.015em;
+  margin-top: 2.25em;
+  margin-bottom: -0.3em;
   scroll-margin-top: 6rem;
 }
 .prose h3 {
   color: var(--c-text);
-  font-size: 1.175rem;
+  font-size: 1.125rem;
   font-weight: 650;
-  margin-top: 2em;
-  margin-bottom: -0.4em;
+  margin-top: 1.85em;
+  margin-bottom: -0.45em;
   scroll-margin-top: 6rem;
 }
 .prose strong {
@@ -173,7 +676,7 @@
 }
 .prose ul,
 .prose ol {
-  padding-left: 1.3em;
+  padding-left: 1.25em;
 }
 .prose ul {
   list-style: disc;
@@ -182,21 +685,21 @@
   list-style: decimal;
 }
 .prose li + li {
-  margin-top: 0.5em;
+  margin-top: 0.4em;
 }
 .prose li::marker {
   color: var(--c-accent);
 }
 .prose code {
   color: var(--c-text);
-  background: var(--c-surface);
+  background: var(--c-card-raised);
   border: 1px solid var(--c-border);
   border-radius: 0.3rem;
   padding: 0.1em 0.35em;
   font-size: 0.875em;
 }
 .prose pre {
-  background: var(--c-surface);
+  background: var(--c-card-raised);
   border: 1px solid var(--c-border);
   border-radius: 0.75rem;
   padding: 1.1rem 1.25rem;
@@ -218,7 +721,7 @@
 .prose table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.925rem;
+  font-size: 0.9rem;
 }
 .prose th,
 .prose td {
@@ -229,9 +732,4 @@
 .prose th {
   color: var(--c-text);
   font-weight: 650;
-}
-.prose figure figcaption {
-  margin-top: 0.6rem;
-  font-size: 0.85rem;
-  color: var(--c-text-muted);
 }

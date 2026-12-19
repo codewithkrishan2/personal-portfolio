@@ -2,8 +2,15 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 import { motion, AnimatePresence } from 'motion/react'
 import { navItems, site } from '@/lib/site'
+import { useActiveSection } from '@/lib/useActiveSection'
+
+/** Section ids the nav can highlight, derived from the nav itself. */
+const SECTION_IDS = navItems
+  .filter((item) => item.href.startsWith('/#'))
+  .map((item) => item.href.slice(2))
 import Social from './Social'
 import ThemeToggle from './ThemeToggle'
 
@@ -20,6 +27,8 @@ export default function Header({
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const [visible, setVisible] = useState(!revealAfterHero)
+  const pathname = usePathname()
+  const active = useActiveSection(SECTION_IDS)
 
   useEffect(() => {
     const onScroll = () => {
@@ -60,7 +69,7 @@ export default function Header({
         open
           ? 'bg-bg'
           : scrolled
-            ? 'border-b border-border-sub bg-bg/85 backdrop-blur-md'
+            ? 'border-b border-line bg-bg/85 backdrop-blur-md'
             : 'bg-transparent'
       }`}
     >
@@ -74,16 +83,41 @@ export default function Header({
             a crawlable link target. */}
         <nav aria-label="Main navigation" className="hidden lg:block">
           <ul className="flex items-center gap-7">
-            {navItems.map((item) => (
-              <li key={item.href}>
-                <Link
-                  href={item.href}
-                  className="relative text-sm font-medium text-muted transition-colors hover:text-ink after:absolute after:-bottom-1.5 after:left-0 after:h-px after:w-0 after:bg-accent after:transition-all hover:after:w-full"
-                >
-                  {item.label}
-                </Link>
-              </li>
-            ))}
+            {navItems.map((item) => {
+              // Section links track the active section; route links track the path.
+              const sectionId = item.href.startsWith('/#') ? item.href.slice(2) : null
+              const isActive = sectionId
+                ? active === sectionId
+                : item.href !== '/' && pathname.startsWith(item.href)
+
+              return (
+                <li key={item.href} className="relative">
+                  <Link
+                    href={item.href}
+                    aria-current={isActive ? 'true' : undefined}
+                    className={`relative text-sm font-medium transition-colors ${
+                      isActive ? 'text-ink' : 'text-dim hover:text-ink'
+                    }`}
+                  >
+                    {item.label}
+                  </Link>
+
+                  {/*
+                    One shared underline that slides between items, rather than
+                    a separate underline per link fading in and out. layoutId
+                    makes motion animate it between positions.
+                  */}
+                  {isActive && (
+                    <motion.span
+                      layoutId="nav-underline"
+                      transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                      className="absolute -bottom-1.5 left-0 h-px w-full bg-accent"
+                      aria-hidden="true"
+                    />
+                  )}
+                </li>
+              )
+            })}
           </ul>
         </nav>
 
@@ -96,7 +130,7 @@ export default function Header({
             aria-label={open ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={open}
             aria-controls="mobile-nav"
-            className="grid h-9 w-9 place-items-center rounded-full border border-border-sub bg-surface/60 text-ink transition hover:border-accent hover:text-accent lg:hidden"
+            className="grid h-9 w-9 place-items-center rounded-full border border-line bg-card text-ink transition hover:border-accent hover:text-accent lg:hidden"
           >
             <svg width="18" height="18" viewBox="0 0 23 23" aria-hidden="true">
               <motion.path
@@ -132,7 +166,7 @@ export default function Header({
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.25, ease: 'easeOut' }}
-            className="overflow-hidden border-b border-border-sub bg-bg lg:hidden"
+            className="overflow-hidden border-b border-line bg-bg lg:hidden"
           >
             <ul className="container-page flex flex-col gap-1 py-5">
               {navItems.map((item) => (
@@ -140,7 +174,7 @@ export default function Header({
                   <Link
                     href={item.href}
                     onClick={() => setOpen(false)}
-                    className="block rounded-lg px-3 py-3 text-base font-medium text-muted transition hover:bg-surface hover:text-accent"
+                    className="block rounded-lg px-3 py-3 text-base font-medium text-dim transition hover:bg-card hover:text-accent"
                   >
                     {item.label}
                   </Link>

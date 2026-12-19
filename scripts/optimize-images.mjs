@@ -22,44 +22,30 @@ const originals = path.join(root, 'assets', 'originals')
 const tmp = path.join(root, '.tmp-img')
 const out = path.join(pub, 'img')
 
-/** [source, destination, width, height|null, fit] */
+/**
+ * [source, destination, width, height|null, fit]
+ *
+ * Deliberately short. Three sets of assets were removed from the site and must
+ * not be regenerated here:
+ *   - the old hero photo, services photo and scroll chevron (the cinematic
+ *     hero replaced that layout);
+ *   - the star/planet/mountain parallax layers (section transitions are now
+ *     CSS washes and surface banding);
+ *   - the technology logo strip and the Unsplash project placeholders (skills
+ *     are text chips, and projects without a real screenshot render a
+ *     generated panel instead of stock photography).
+ *
+ * giftstore.webp stays because it is a genuine screenshot of the running
+ * marketplace, which is the one project image worth having.
+ */
 const JOBS = [
-  // About portrait and the avatar cursor sprite.
-  //
-  // The old hero photo, services photo and scroll chevron are deliberately
-  // absent: the cinematic hero replaced that layout, so nothing references
-  // them any more.
   ['kksg.png', 'about.webp', 820, null, 'inside'],
   ['favicon.png', 'cursor.webp', 64, 64, 'cover'],
-
-  // Parallax layers (kept at the user's request, just far lighter)
-  ['mountains.png', 'parallax/mountains.webp', 1920, null, 'inside'],
-  ['stars.png', 'parallax/stars.webp', 1920, null, 'inside'],
-  ['planets.png', 'parallax/planets.webp', 700, null, 'inside'],
-  ['sun.png', 'parallax/sun.webp', 700, null, 'inside'],
-
-  // Project cards. The three Unsplash images are downloaded to .tmp-img by
-  // scripts/fetch-project-images.sh so they are served locally, not hotlinked.
   ['giftstore.png', 'projects/giftstore.webp', 1200, 750, 'cover'],
-  ['@tmp/proj-portfolio.jpg', 'projects/portfolio.webp', 1200, 750, 'cover'],
-  ['@tmp/proj-codereview.jpg', 'projects/codereview.webp', 1200, 750, 'cover'],
-  ['@tmp/proj-blog.jpg', 'projects/blog.webp', 1200, 750, 'cover'],
 ]
 
-// Raster tech logos shown at 56-72px. Rendered at 160px for retina.
-const LOGOS = [
-  'js.png',
-  'ts.png',
-  'react.png',
-  'css.png',
-  'html.png',
-  'mysql.png',
-  'postger.png',
-  'gitwhite.png',
-  'tailwind.png',
-  'mui.png',
-  'docker.webp',
-]
+/** No raster logos are shipped any more. */
+const LOGOS = []
 
 async function exists(p) {
   try {

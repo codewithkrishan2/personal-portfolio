@@ -33,7 +33,7 @@ export default function Social({ className = '' }: { className?: string }) {
             target="_blank"
             rel="noopener noreferrer"
             aria-label={label}
-            className="grid h-9 w-9 place-items-center rounded-full border border-border-sub bg-surface/60 text-muted transition hover:border-accent hover:text-accent"
+            className="grid h-9 w-9 place-items-center rounded-full border border-line bg-card text-dim transition hover:border-accent hover:text-accent"
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               {icons[key]}

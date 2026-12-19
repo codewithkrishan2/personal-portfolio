@@ -33,6 +33,11 @@ __pycache__/
 # not in version control — the screenshots alone are several MB.
 /.agents/
 
+# Illustration contact sheets and placement screenshots. Regenerate with
+# `npm run illustrations:sheet`; the source SVGs under assets/illustrations
+# are the artefact worth versioning, not these renders.
+/assets/previews/
+
 # Playwright
 /test-results/
 /playwright-report/

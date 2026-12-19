@@ -1,6 +1,7 @@
 'use client'
 
 import { ThemeProvider as NextThemeProvider } from 'next-themes'
+import MotionProvider from './motion/MotionProvider'
 
 export default function ThemeProvider({ children }: { children: React.ReactNode }) {
   return (
@@ -10,7 +11,8 @@ export default function ThemeProvider({ children }: { children: React.ReactNode 
       enableSystem={false}
       disableTransitionOnChange
     >
-      {children}
+      {/* Global reduced-motion handling for every motion component below. */}
+      <MotionProvider>{children}</MotionProvider>
     </NextThemeProvider>
   )
 }

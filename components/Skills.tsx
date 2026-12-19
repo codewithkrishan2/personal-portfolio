@@ -1,78 +1,73 @@
-'use client'
-
-import Image from 'next/image'
-import { motion } from 'motion/react'
-import { coreStack, skillGroups } from '@/lib/data'
+import { skillGroups } from '@/lib/data'
 import SectionHeading from './SectionHeading'
+import AnimScope from './gsap/AnimScope'
+import SpotlightCard from './motion/SpotlightCard'
+import TechMarquee from './gsap/TechMarquee'
 
+/**
+ * Skills, grouped by purpose.
+ *
+ * Category cards arrive in sequence and each card's badges follow in a tight
+ * stagger. The marquee above them is scroll-velocity driven rather than a
+ * continuous loop, so it responds to the reader instead of playing at them.
+ *
+ * No network-line effect between categories: at eight cards across four
+ * columns the connectors read as clutter and animate without conveying
+ * anything.
+ */
 export default function Skills() {
+  // Primary technologies only — the marquee is a summary, not the full list.
+  const headline = skillGroups.flatMap((g) => g.items.filter((i) => i.primary).map((i) => i.name))
+
   return (
     <section
       id="skills"
       aria-labelledby="skills-heading"
-      className="scroll-mt-24 bg-bg-alt/40 py-24 md:py-32"
+      className="surface-alt wash-top-right section-y scroll-mt-24"
     >
-      <div className="container-page">
+      <AnimScope className="container-page">
         <SectionHeading
           id="skills-heading"
           eyebrow="Toolkit"
           title="What I work with"
-          lead="Grouped by what it's for, rather than a wall of logos. Depth varies — the languages and backend rows are where I spend most days."
+          lede="Grouped by what each thing is for. Highlighted items are the stack I work in day to day; the rest I have genuine working familiarity with."
         />
 
-        {/* Core stack logo strip. Only the tools with artwork on hand. */}
-        <ul className="mt-12 flex flex-wrap gap-2.5">
-          {coreStack.map((tech, i) => (
-            <motion.li
-              key={tech.name}
-              initial={{ opacity: 0, scale: 0.85 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: true, margin: '-40px' }}
-              transition={{ duration: 0.3, delay: Math.min(i * 0.025, 0.4) }}
-              whileHover={{ y: -3 }}
-              className="flex items-center gap-2 rounded-xl border border-border-sub bg-surface/50 px-3 py-2"
-            >
-              <Image
-                src={tech.icon}
-                alt=""
-                width={22}
-                height={22}
-                loading="lazy"
-                unoptimized
-                className="h-[22px] w-[22px] object-contain"
-              />
-              <span className="text-xs font-semibold text-ink">{tech.name}</span>
-            </motion.li>
-          ))}
-        </ul>
+        <TechMarquee items={headline} className="section-gap -mx-5 md:-mx-10" />
 
-        <div className="mt-12 grid gap-px overflow-hidden rounded-2xl border border-border-sub bg-border-sub sm:grid-cols-2 lg:grid-cols-3">
-          {skillGroups.map((group, i) => (
-            <motion.div
-              key={group.name}
-              initial={{ opacity: 0 }}
-              whileInView={{ opacity: 1 }}
-              viewport={{ once: true, margin: '-40px' }}
-              transition={{ duration: 0.4, delay: Math.min(i * 0.04, 0.3) }}
-              className="bg-bg p-6"
-            >
-              <h3 className="text-xs font-semibold tracking-[0.16em] text-accent uppercase">
-                {group.name}
-              </h3>
-              <ul className="mt-4 flex flex-wrap gap-1.5">
-                {group.items.map((item) => (
-                  <li
-                    key={item}
-                    className="rounded-md border border-border-sub px-2 py-1 text-xs font-medium text-muted"
-                  >
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </motion.div>
+        <div
+          data-stagger="[data-card]"
+          data-stagger-step="0.07"
+          className="mt-10 grid gap-4 md:grid-cols-2 xl:grid-cols-4"
+        >
+          {skillGroups.map((group) => (
+            <div key={group.name} data-card>
+              <SpotlightCard className="card-base card-interactive card-lift group flex h-full flex-col p-5">
+                <h3 className="text-[0.95rem] font-bold text-ink">{group.name}</h3>
+                <p className="mt-1.5 text-[0.78rem] leading-snug text-faint">{group.note}</p>
+
+                <ul
+                  data-stagger="li"
+                  data-stagger-type="scale"
+                  data-stagger-step="0.03"
+                  className="mt-4 flex flex-wrap gap-1.5"
+                >
+                  {group.items.map((item) => (
+                    <li
+                      key={item.name}
+                      className={`chip chip-hover ${
+                        item.primary ? 'chip-accent transition-colors group-hover:border-accent' : ''
+                      }`}
+                    >
+                      {item.name}
+                    </li>
+                  ))}
+                </ul>
+              </SpotlightCard>
+            </div>
           ))}
         </div>
-      </div>
+      </AnimScope>
     </section>
   )
 }

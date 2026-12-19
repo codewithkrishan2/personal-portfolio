@@ -18,7 +18,7 @@ export default function ThemeToggle() {
       type="button"
       onClick={() => setTheme(resolvedTheme === 'light' ? 'dark' : 'light')}
       aria-label="Toggle between light and dark theme"
-      className="grid h-9 w-9 place-items-center rounded-full border border-border-sub bg-surface/60 text-ink transition hover:border-accent hover:text-accent"
+      className="grid h-9 w-9 place-items-center rounded-full border border-line bg-card text-ink transition hover:border-accent hover:text-accent"
     >
       {/* Moon — shown while the dark theme is active. */}
       <svg
